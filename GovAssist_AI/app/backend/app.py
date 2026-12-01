@@ -13,7 +13,8 @@ load_dotenv(os.path.join(_APP_DIR, ".env"), override=False)
 load_dotenv(os.path.join(_ROOT_DIR, ".env"), override=False)
 
 app = Flask(__name__)
-app.secret_key = "govassist-secret-key"
+app.secret_key = os.getenv("FLASK_SECRET_KEY", "govassist-secret-key")
+app.config["DB_PATH"] = DB_PATH
 app.register_blueprint(routes_bp)
 app.register_blueprint(chatbot_bp)
 

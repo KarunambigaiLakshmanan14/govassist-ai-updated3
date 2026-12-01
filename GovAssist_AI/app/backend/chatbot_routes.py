@@ -1,82 +1,91 @@
-from flask import Blueprint, jsonify, request, session
-from chatbot_service import (
-    clear_chat_session,
-    get_chat_history,
-    process_chat_message,
-)
+from flask import Blueprint, current_app, jsonify, make_response, request, session
+from chatbot_service import clear_chat_session, get_chat_history, process_chat_message, send_chat_message
 
 chatbot_bp = Blueprint("chatbot", __name__)
 
 
-def _require_authenticated_user():
-    """Ensure only authenticated portal sessions can access chatbot APIs."""
-    if "user_id" not in session:
-        return jsonify({
-            "status": "error",
-            "error": "Please sign in to your Citizen Portal account to use the AI Assistant."
-        }), 401
+def _apply_cors(response):
+    origin = request.headers.get("Origin")
+    if origin:
+        response.headers["Access-Control-Allow-Origin"] = origin
+        response.headers["Access-Control-Allow-Credentials"] = "true"
+    response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
+    response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+    return response
+
+
+def _resolve_db_path() -> str | None:
+    cfg = current_app.config
+    for key in ("DB_PATH", "DATABASE", "SQLITE_DB_PATH"):
+        val = cfg.get(key)
+        if val:
+            return str(val)
     return None
 
 
-@chatbot_bp.route("/api/chatbot/history", methods=["GET"])
-def chatbot_history():
-    auth_error = _require_authenticated_user()
-    if auth_error:
-        return auth_error
-
-    data = get_chat_history(session)
-    return jsonify({
-        "status": "ok",
-        "user_name": session.get("user_name") or "Citizen",
-        **data,
-    })
+@chatbot_bp.route("/api/chat", methods=["OPTIONS"])
+@chatbot_bp.route("/chat", methods=["OPTIONS"])
+def chat_options():
+    return _apply_cors(make_response("", 204))
 
 
-@chatbot_bp.route("/api/chatbot/message", methods=["POST"])
-def chatbot_message():
-    auth_error = _require_authenticated_user()
-    if auth_error:
-        return auth_error
-
-    if not request.is_json:
-        return jsonify({
-            "status": "error",
-            "error": "Invalid request format. Please send a JSON payload."
-        }), 400
-
-    payload = request.get_json(silent=True)
-    if not isinstance(payload, dict):
-        return jsonify({
-            "status": "error",
-            "error": "Invalid JSON body."
-        }), 400
-
-    raw_message = payload.get("message")
-    preferred_lang = payload.get("language", "auto")
-
+def _handle_chat_request():
     try:
-        result = process_chat_message(session, raw_message, preferred_lang=preferred_lang)
-        return jsonify(result), 200
-    except ValueError as exc:
-        return jsonify({
-            "status": "error",
-            "error": str(exc)
-        }), 400
-    except Exception:
-        return jsonify({
-            "status": "error",
-            "error": "Unable to process your request right now. Please try again in a moment."
-        }), 500
+        payload = request.get_json(silent=True)
+        if payload is None and request.form:
+            payload = request.form.to_dict()
+        payload = payload or {}
+
+        raw_msg = (
+            payload.get("message")
+            or payload.get("query")
+            or payload.get("prompt")
+            or ""
+        )
+        message = str(raw_msg).strip()
+        if not message:
+            resp = make_response(
+                jsonify({
+                    "error": "Empty message received. Please type a scheme name or question.",
+                    "reply": "Please enter a scheme name or question."
+                }),
+                400,
+            )
+            return _apply_cors(resp)
+
+        db_path = _resolve_db_path()
+        reply = send_chat_message(message=message, session_state=session, db_path=db_path)
+        resp = make_response(jsonify({"reply": reply, "response": reply, "status": "ok"}), 200)
+        return _apply_cors(resp)
+
+    except Exception as exc:
+        current_app.logger.exception("Error in /api/chat: %s", exc)
+        resp = make_response(
+            jsonify({
+                "error": f"Backend chat error ({type(exc).__name__}): {exc}",
+                "reply": f"Server error while processing request: {exc}"
+            }),
+            500,
+        )
+        return _apply_cors(resp)
 
 
-@chatbot_bp.route("/api/chatbot/clear", methods=["POST"])
-def chatbot_clear():
-    auth_error = _require_authenticated_user()
-    if auth_error:
-        return auth_error
+@chatbot_bp.route("/api/chat", methods=["POST"])
+def api_chat():
+    return _handle_chat_request()
 
+
+@chatbot_bp.route("/chat", methods=["POST"])
+def chat_post():
+    return _handle_chat_request()
+
+
+@chatbot_bp.route("/api/chat/history", methods=["GET"])
+def api_chat_history():
+    return _apply_cors(make_response(jsonify({"history": get_chat_history(session)}), 200))
+
+
+@chatbot_bp.route("/api/chat/clear", methods=["POST"])
+def api_chat_clear():
     clear_chat_session(session)
-    return jsonify({
-        "status": "ok",
-        "message": "Conversation cleared."
-    }), 200
+    return _apply_cors(make_response(jsonify({"status": "cleared"}), 200))

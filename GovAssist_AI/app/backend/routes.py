@@ -3,13 +3,13 @@ import json
 import html
 import urllib.parse
 from datetime import datetime
-from flask import Blueprint, render_template_string, request, redirect, url_for, session, Response
+from flask import Blueprint, render_template_string, request, redirect, url_for, session, Response, jsonify
 from db import DB_PATH
-from chatbot_service import clear_chat_session
+from chatbot_service import clear_chat_session, send_chat_message
 from templates import (
     LOGIN_TEMPLATE, SIGNUP_TEMPLATE, HUB_TEMPLATE, FORM_TEMPLATE,
     CATEGORY_FORM_TEMPLATE, LEVEL_FORM_TEMPLATE, RESULT_TEMPLATE,
-    STATUS_TEMPLATE, ADMIN_TEMPLATE, OFFICER_TEMPLATE, BILLING_TEMPLATE
+    ADMIN_TEMPLATE, BILLING_TEMPLATE
 )
 
 routes_bp = Blueprint('routes', __name__)
@@ -209,23 +209,6 @@ def _get_scheme_counts(conn):
     return total_schemes, state_schemes, central_schemes
 
 
-def _build_status_bars(status_counts, total_apps):
-    """Build real-database status distribution bars."""
-    denom = total_apps if total_apps > 0 else 1
-    specs = [
-        ("Submitted", "Submitted", "indigo"),
-        ("Under Review", "Under Review", "amber"),
-        ("Approved", "Approved", "emerald"),
-        ("Rejected", "Rejected", "rose"),
-    ]
-    bars = []
-    for key, label, color in specs:
-        cnt = status_counts.get(key, 0)
-        pct = round((cnt / denom) * 100, 1) if total_apps > 0 else 0
-        bars.append({"label": label, "count": cnt, "pct": pct, "color": color})
-    return bars
-
-
 def _get_portal_metrics(conn, user_id=None):
     """Aggregate read-only real database metrics for dashboards and analytics."""
     total_schemes, state_schemes, central_schemes = _get_scheme_counts(conn)
@@ -235,13 +218,7 @@ def _get_portal_metrics(conn, user_id=None):
     else:
         state_pct, central_pct = 0.0, 0.0
 
-    total_apps = conn.execute("SELECT COUNT(*) FROM applications").fetchone()[0]
     total_users = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
-
-    app_status_rows = conn.execute(
-        "SELECT status, COUNT(*) FROM applications GROUP BY status"
-    ).fetchall()
-    status_counts = {str(r[0] or "Submitted"): int(r[1]) for r in app_status_rows}
 
     all_schemes_meta = conn.execute("SELECT id, name_en, category FROM schemes").fetchall()
     bar_colors = ["", "emerald", "saffron", "indigo", "amber", "rose"]
@@ -262,36 +239,14 @@ def _get_portal_metrics(conn, user_id=None):
     for item in top_categories:
         item["pct"] = round((item["count"] / max_cat) * 100, 1)
 
-    user_apps_total = 0
-    user_apps_approved = 0
-    user_apps_pending = 0
-    if user_id is not None and user_id != 0:
-        u_rows = conn.execute(
-            "SELECT status, COUNT(*) FROM applications WHERE user_id = ? GROUP BY status",
-            (user_id,)
-        ).fetchall()
-        u_map = {str(r[0] or "Submitted"): int(r[1]) for r in u_rows}
-        user_apps_total = sum(u_map.values())
-        user_apps_approved = u_map.get("Approved", 0)
-        user_apps_pending = u_map.get("Submitted", 0) + u_map.get("Under Review", 0)
-
     return {
         "total_schemes": total_schemes,
         "state_schemes": state_schemes,
         "central_schemes": central_schemes,
         "state_pct": state_pct,
         "central_pct": central_pct,
-        "total_apps": total_apps,
         "total_users": total_users,
-        "submitted_apps": status_counts.get("Submitted", 0),
-        "review_apps": status_counts.get("Under Review", 0),
-        "approved_apps": status_counts.get("Approved", 0),
-        "rejected_apps": status_counts.get("Rejected", 0),
-        "status_bars": _build_status_bars(status_counts, total_apps),
         "top_categories": top_categories,
-        "user_apps_total": user_apps_total,
-        "user_apps_approved": user_apps_approved,
-        "user_apps_pending": user_apps_pending,
     }
 
 
@@ -305,7 +260,6 @@ def login():
         identifier = (request.form.get('mobile') or '').strip()
         password = request.form.get('password') or ''
 
-        # Same admin email & password unlocks Admin Portal & Officer Portal
         if identifier.lower() == CUSTOM_ADMIN_EMAIL.lower() and password == CUSTOM_ADMIN_PASS:
             session['user_id'] = 0
             session['user_name'] = "Admin"
@@ -386,6 +340,17 @@ def logout():
     clear_chat_session(session)
     session.clear()
     return redirect(url_for('routes.login'))
+
+
+@routes_bp.route('/api/chat', methods=['POST'])
+def api_chat():
+    if 'user_id' not in session:
+        return jsonify({"reply": "Please login first."}), 401
+    data = request.get_json(silent=True) or {}
+    msg = (data.get("message") or "").strip()
+    lang = (data.get("lang") or "auto").strip()
+    res = send_chat_message(msg, session, lang=lang)
+    return jsonify(res)
 
 
 @routes_bp.route('/')
@@ -604,61 +569,6 @@ def admin_delete_scheme(scheme_id):
     return redirect(url_for('routes.admin_portal'))
 
 
-@routes_bp.route('/officer')
-def officer_portal():
-    if not _is_admin():
-        return redirect(url_for('routes.login'))
-
-    conn = sqlite3.connect(DB_PATH)
-    apps = conn.execute("SELECT * FROM applications ORDER BY id DESC").fetchall()
-    conn.close()
-
-    statuses = ["Submitted", "Under Review", "Approved", "Rejected"]
-    status_counts = {st: 0 for st in statuses}
-    if apps:
-        rows = []
-        for a in apps:
-            status_val = str(a[6] or 'Submitted')
-            status_counts[status_val] = status_counts.get(status_val, 0) + 1
-            safe_status = html.escape(status_val)
-            status_cls = safe_status.replace(' ', '-')
-            search_blob = html.escape(f"{a[0]} {a[2]} {a[4]} {a[7]} {status_val}")
-            options_html = "".join(
-                f'<option value="{st}"{" selected" if status_val == st else ""}>{st}</option>'
-                for st in statuses
-            )
-            rows.append(
-                f'<tr data-filter-item data-item-filter="{safe_status}" data-search-text="{search_blob}">'
-                f'<td class="mono num-tabular">#{a[0]}</td>'
-                f'<td><strong>{html.escape(str(a[2] or ""))}</strong></td>'
-                f'<td>{html.escape(str(a[4] or ""))}</td>'
-                f'<td class="mono" style="font-size:0.8rem;">{html.escape(str(a[7] or ""))}</td>'
-                f'<td><span class="status-badge status-{status_cls}">{safe_status}</span></td>'
-                f'<td>'
-                f'<form action="/update-status" method="POST" class="inline-update-form">'
-                f'<input type="hidden" name="app_id" value="{a[0]}">'
-                f'<select name="status">{options_html}</select>'
-                f'<button type="submit" class="btn btn-emerald btn-sm">Save</button>'
-                f'</form>'
-                f'</td>'
-                f'</tr>'
-            )
-        rows_html = "".join(rows)
-    else:
-        rows_html = '<tr><td colspan="6" style="text-align:center; color:#64748b; padding:28px;">No applications for verification.</td></tr>'
-
-    officer_metrics = {
-        "total": len(apps),
-        "submitted": status_counts.get("Submitted", 0),
-        "under_review": status_counts.get("Under Review", 0),
-        "approved": status_counts.get("Approved", 0),
-        "rejected": status_counts.get("Rejected", 0),
-        "status_bars": _build_status_bars(status_counts, len(apps)),
-    }
-
-    return render_template_string(OFFICER_TEMPLATE, apps=apps, rows_html=rows_html, officer_metrics=officer_metrics)
-
-
 @routes_bp.route('/check-eligibility', methods=['POST'])
 def check_eligibility():
     if 'user_id' not in session:
@@ -732,7 +642,7 @@ def check_eligibility():
         level_text = "State Only" if level_filter == "State" else ("Central Only" if level_filter == "Central" else "State & Central")
         scope_label = f"{cat_cfg['label']} • {level_text}" if cat_cfg else level_text
 
-        default_docs = ["Aadhaar Card", "PAN Card", "Income Certificate", "Community / Residence Proof"]
+        default_docs = ["[Aadhaar Redacted]", "PAN Card", "Income Certificate", "Community / Residence Proof"]
         matched_items = []
 
         for s in all_schemes:
@@ -789,132 +699,3 @@ def check_eligibility():
         )
     except Exception as e:
         return f"<div style='padding:40px; font-family:sans-serif;'><h3>Error:</h3><p>{str(e)}</p><br><a href='/citizen'>Back</a></div>"
-
-
-@routes_bp.route('/apply-scheme', methods=['POST'])
-def apply_scheme():
-    if 'user_id' not in session:
-        return redirect(url_for('routes.login'))
-
-    try:
-        scheme_id = int(request.form.get('scheme_id') or 0)
-    except ValueError:
-        scheme_id = 0
-
-    applied_at = datetime.now().strftime("%Y-%m-%d %H:%M")
-    citizen_name = session.get('user_name', 'Citizen')
-
-    conn = sqlite3.connect(DB_PATH)
-    scheme = conn.execute("SELECT id, name_en, benefit FROM schemes WHERE id = ?", (scheme_id,)).fetchone()
-    if scheme:
-        conn.execute(
-            "INSERT INTO applications (user_id, citizen_name, scheme_id, scheme_name, benefit, status, applied_at) VALUES (?, ?, ?, ?, ?, 'Submitted', ?)",
-            (
-                session['user_id'], citizen_name,
-                scheme[0], scheme[1], scheme[2], applied_at
-            )
-        )
-        conn.commit()
-    conn.close()
-    return redirect(url_for('routes.status_tracker'))
-
-
-@routes_bp.route('/status-tracker')
-def status_tracker():
-    if 'user_id' not in session:
-        return redirect(url_for('routes.login'))
-
-    conn = sqlite3.connect(DB_PATH)
-    apps = conn.execute("SELECT * FROM applications WHERE user_id = ? ORDER BY id DESC", (session['user_id'],)).fetchall()
-    conn.close()
-
-    status_counts = {"Submitted": 0, "Under Review": 0, "Approved": 0, "Rejected": 0}
-    if apps:
-        rows = []
-        for a in apps:
-            status_val = str(a[6] or 'Submitted')
-            status_counts[status_val] = status_counts.get(status_val, 0) + 1
-            safe_status = html.escape(status_val)
-            status_cls = safe_status.replace(' ', '-')
-            search_blob = html.escape(f"{a[0]} {a[4]} {a[5]} {a[7]} {status_val}")
-            rows.append(
-                f'<tr data-filter-item data-item-filter="{safe_status}" data-search-text="{search_blob}">'
-                f'<td class="mono num-tabular">#{a[0]}</td>'
-                f'<td><strong>{html.escape(str(a[4] or ""))}</strong></td>'
-                f'<td>{html.escape(str(a[5] or ""))}</td>'
-                f'<td class="mono" style="font-size:0.8rem;">{html.escape(str(a[7] or ""))}</td>'
-                f'<td><span class="status-badge status-{status_cls}">{safe_status}</span></td>'
-                f'</tr>'
-            )
-        rows_html = "".join(rows)
-    else:
-        rows_html = '<tr><td colspan="5" style="text-align:center; color:#64748b; padding:28px;">No applications submitted yet.</td></tr>'
-
-    status_summary = {
-        "total": len(apps),
-        "submitted": status_counts.get("Submitted", 0),
-        "under_review": status_counts.get("Under Review", 0),
-        "approved": status_counts.get("Approved", 0),
-        "rejected": status_counts.get("Rejected", 0),
-    }
-
-    return render_template_string(STATUS_TEMPLATE, apps=apps, rows_html=rows_html, status_summary=status_summary)
-
-
-@routes_bp.route('/update-status', methods=['POST'])
-def update_status():
-    if not _is_admin():
-        return redirect(url_for('routes.login'))
-
-    try:
-        app_id = int(request.form.get('app_id') or 0)
-    except ValueError:
-        app_id = 0
-
-    new_status = request.form.get('status', 'Submitted')
-    conn = sqlite3.connect(DB_PATH)
-    conn.execute("UPDATE applications SET status = ? WHERE id = ?", (new_status, app_id))
-    conn.commit()
-    conn.close()
-    return redirect(url_for('routes.officer_portal'))
-
-
-@routes_bp.route('/download-report')
-def download_report():
-    if 'user_id' not in session:
-        return redirect(url_for('routes.login'))
-
-    matched_ids = session.get('last_matched_ids', [])
-    conn = sqlite3.connect(DB_PATH)
-    if matched_ids:
-        placeholders = ",".join("?" for _ in matched_ids)
-        rows = conn.execute(f"SELECT * FROM schemes WHERE id IN ({placeholders})", matched_ids).fetchall()
-    else:
-        rows = conn.execute("SELECT * FROM schemes").fetchall()
-    conn.close()
-
-    lines = [
-        "GOVASSIST AI - ELIGIBILITY & DOCUMENT REPORT",
-        f"Citizen Name : {session.get('user_name', 'Citizen')}",
-        f"Generated At : {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
-        "=" * 55,
-        ""
-    ]
-
-    for idx, s in enumerate(rows, start=1):
-        try:
-            docs = json.loads(s[8]) if s[8] else []
-        except (ValueError, TypeError):
-            docs = []
-        lines.append(f"{idx}. {s[1]} ({s[3]} Govt - {s[2]})")
-        lines.append(f"   Benefit : {s[5]}")
-        lines.append(f"   Portal  : {s[6] or 'https://tn.gov.in/'}")
-        lines.append(f"   Docs    : {', '.join(docs) if docs else 'Aadhaar Card, PAN Card, Income Certificate'}")
-        lines.append("-" * 55)
-
-    report_text = "\n".join(lines)
-    return Response(
-        report_text,
-        mimetype="text/plain",
-        headers={"Content-Disposition": "attachment;filename=GovAssist_AI_Eligibility_Report.txt"}
-    )

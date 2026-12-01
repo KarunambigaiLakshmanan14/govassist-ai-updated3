@@ -1,5 +1,3 @@
-from chatbot_ui import CHATBOT_STYLES, CHATBOT_HTML, CHATBOT_SCRIPTS
-
 SAAS_STYLES = '''
 :root {
     --bg-canvas: #f8fafc;
@@ -829,31 +827,6 @@ body {
 .badge-rose { background: var(--brand-rose-soft); color: #dc2626; border: 1px solid #fecaca; }
 .badge-slate { background: var(--bg-subtle); color: var(--text-secondary); border: 1px solid var(--border-color); }
 
-/* Status Badges */
-.status-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 11px;
-    border-radius: 999px;
-    font-size: 0.75rem;
-    font-weight: 700;
-    white-space: nowrap;
-}
-
-.status-badge::before {
-    content: '';
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: currentColor;
-}
-
-.status-Submitted { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
-.status-Under-Review { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
-.status-Approved { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
-.status-Rejected { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
-
 /* Forms */
 .form-section-title {
     font-size: 0.85rem;
@@ -1013,20 +986,6 @@ textarea:focus {
 
 .saas-table tbody tr:hover {
     background: #f8fafc;
-}
-
-.inline-update-form {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.inline-update-form select {
-    width: auto;
-    min-width: 140px;
-    padding: 7px 10px;
-    font-size: 0.8rem;
-    border-radius: 8px;
 }
 
 /* Portal & Category Cards */
@@ -1273,6 +1232,170 @@ textarea:focus {
     cursor: pointer;
 }
 
+/* AI Scheme Assistant Chatbot Styles */
+.ai-chat-fab {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 9999;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 20px;
+    border-radius: 999px;
+    border: none;
+    background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 12px 28px rgba(37, 99, 235, 0.38);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.ai-chat-fab:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 34px rgba(37, 99, 235, 0.48);
+}
+
+.ai-chat-panel {
+    position: fixed;
+    right: 24px;
+    bottom: 86px;
+    width: 400px;
+    max-width: calc(100vw - 32px);
+    height: 530px;
+    max-height: calc(100vh - 115px);
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+    z-index: 9999;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.ai-chat-panel.open {
+    display: flex;
+}
+
+.ai-chat-header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #ffffff;
+    padding: 15px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.ai-chat-title {
+    font-size: 0.95rem;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.ai-chat-sub {
+    font-size: 0.72rem;
+    color: #bfdbfe;
+    margin-top: 2px;
+}
+
+.ai-chat-close {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+}
+
+.ai-chat-close:hover {
+    background: rgba(255, 255, 255, 0.22);
+}
+
+.ai-chat-messages {
+    flex: 1;
+    padding: 16px;
+    overflow-y: auto;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.ai-msg {
+    max-width: 88%;
+    padding: 10px 13px;
+    border-radius: 14px;
+    font-size: 0.84rem;
+    line-height: 1.5;
+    word-wrap: break-word;
+    white-space: pre-line;
+}
+
+.ai-msg.bot {
+    align-self: flex-start;
+    background: #ffffff;
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-bottom-left-radius: 4px;
+}
+
+.ai-msg.user {
+    align-self: flex-end;
+    background: var(--brand-primary);
+    color: #ffffff;
+    border-bottom-right-radius: 4px;
+}
+
+.ai-chat-form {
+    padding: 12px;
+    border-top: 1px solid var(--border-color);
+    background: #ffffff;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.ai-chat-input {
+    flex: 1;
+    padding: 10px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-family: inherit;
+    outline: none;
+}
+
+.ai-chat-input:focus {
+    border-color: var(--brand-primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+.ai-chat-send {
+    padding: 10px 15px;
+    border-radius: 10px;
+    border: none;
+    background: var(--brand-primary);
+    color: #ffffff;
+    font-size: 0.84rem;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.ai-chat-send:hover {
+    background: var(--brand-primary-hover);
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 1100px) {
     .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1320,7 +1443,129 @@ textarea:focus {
     .card {
         padding: 18px;
     }
+    .ai-chat-panel {
+        right: 12px;
+        bottom: 78px;
+        width: calc(100vw - 24px);
+    }
+    .ai-chat-fab {
+        right: 16px;
+        bottom: 16px;
+    }
 }
+'''
+
+CHATBOT_HTML = '''
+<button type="button" class="ai-chat-fab" id="aiSchemeFab" aria-label="Open AI Scheme Assistant">
+    <span>AI Scheme Assistant</span>
+</button>
+
+<div class="ai-chat-panel" id="aiSchemePanel" role="dialog" aria-label="AI Scheme Assistant Chat">
+    <div class="ai-chat-header">
+        <div>
+            <div class="ai-chat-title">AI Scheme Assistant</div>
+            <div class="ai-chat-sub">Tamil • English • Tanglish • Database Verified</div>
+        </div>
+        <button type="button" class="ai-chat-close" id="aiSchemeClose" aria-label="Close chat">✕</button>
+    </div>
+    <div class="ai-chat-messages" id="aiSchemeMessages">
+        <div class="ai-msg bot">Ask about a specific scheme name, benefits, eligibility, age/income limits, required documents, or application steps.</div>
+    </div>
+    <form class="ai-chat-form" id="aiSchemeForm">
+        <input type="text" class="ai-chat-input" id="aiSchemeInput" placeholder="Ask about a scheme..." autocomplete="off" required>
+        <button type="submit" class="ai-chat-send" id="aiSchemeSend">Send</button>
+    </form>
+</div>
+'''
+
+CHATBOT_SCRIPTS = '''
+<script>
+(function() {
+    var fab = document.getElementById('aiSchemeFab');
+    var panel = document.getElementById('aiSchemePanel');
+    var closeBtn = document.getElementById('aiSchemeClose');
+    var form = document.getElementById('aiSchemeForm');
+    var input = document.getElementById('aiSchemeInput');
+    var messages = document.getElementById('aiSchemeMessages');
+    var sendBtn = document.getElementById('aiSchemeSend');
+
+    if (!fab || !panel || !form || !input || !messages) return;
+
+    function toggleChat(forceOpen) {
+        var shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : !panel.classList.contains('open');
+        if (shouldOpen) {
+            panel.classList.add('open');
+            setTimeout(function() { input.focus(); }, 60);
+        } else {
+            panel.classList.remove('open');
+        }
+    }
+
+    fab.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleChat();
+    });
+
+    if (closeBtn) {
+        closeBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            toggleChat(false);
+        });
+    }
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && panel.classList.contains('open')) {
+            toggleChat(false);
+        }
+    });
+
+    function appendMessage(text, sender) {
+        var div = document.createElement('div');
+        div.className = 'ai-msg ' + sender;
+        div.textContent = text;
+        messages.appendChild(div);
+        messages.scrollTop = messages.scrollHeight;
+        return div;
+    }
+
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        var text = (input.value || '').trim();
+        if (!text) return;
+
+        appendMessage(text, 'user');
+        input.value = '';
+        if (sendBtn) sendBtn.disabled = true;
+
+        var thinkingDiv = appendMessage('...', 'bot');
+
+        fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: text })
+        })
+        .then(function(res) {
+            if (!res.ok) throw new Error('status_' + res.status);
+            return res.json();
+        })
+        .then(function(data) {
+            var reply = (data && (data.reply || data.response || data.answer || data.message)) || '';
+            if (reply.trim()) {
+                thinkingDiv.textContent = reply.trim();
+            } else {
+                thinkingDiv.textContent = 'Information not available in database.';
+            }
+            if (sendBtn) sendBtn.disabled = false;
+        })
+        .catch(function() {
+            thinkingDiv.textContent = 'Unable to reach chatbot service. Please verify official portal details.';
+            if (sendBtn) sendBtn.disabled = false;
+        });
+    });
+})();
+</script>
 '''
 
 SAAS_SCRIPTS = '''
@@ -1420,10 +1665,8 @@ FONTS_HEAD = '''
 ICON_SHIELD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>'
 ICON_HOME = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>'
 ICON_COMPASS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>'
-ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>'
 ICON_LAYERS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>'
 ICON_ADMIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>'
-ICON_OFFICER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>'
 ICON_BILLING = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>'
 ICON_LOGOUT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>'
 ICON_MENU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>'
@@ -1459,7 +1702,6 @@ def _build_shell(title, page_title, page_subtitle, active_nav, body_html, header
                     <nav class="nav-list">
                         <a href="/" class="{nav_cls('hub')}">{ICON_HOME}<span>Portal Hub</span></a>
                         <a href="/citizen" class="{nav_cls('citizen')}">{ICON_COMPASS}<span>Eligibility Finder</span></a>
-                        <a href="/status-tracker" class="{nav_cls('status')}">{ICON_CHECK}<span>Status Tracker</span></a>
                     </nav>
 
                     <div class="nav-section-label">Government Levels</div>
@@ -1473,7 +1715,6 @@ def _build_shell(title, page_title, page_subtitle, active_nav, body_html, header
                     <div class="nav-section-label">Administration &amp; B2G</div>
                     <nav class="nav-list">
                         <a href="/admin" class="{nav_cls('admin')}">{ICON_ADMIN}<span>Master Schemes</span></a>
-                        <a href="/officer" class="{nav_cls('officer')}">{ICON_OFFICER}<span>Officer Desk</span></a>
                         <a href="/admin/billing" class="{nav_cls('billing')}">{ICON_BILLING}<span>B2G Billing &amp; UPI</span></a>
                     </nav>
                     {{% endif %}}
@@ -1517,11 +1758,10 @@ def _build_shell(title, page_title, page_subtitle, active_nav, body_html, header
 </body>
 </html>'''
     if include_chatbot:
-        cb_styles = CHATBOT_STYLES
+        cb_styles = ""
         cb_html = CHATBOT_HTML
         cb_scripts = CHATBOT_SCRIPTS
         if chatbot_citizen_only:
-            cb_styles = "{% if session.get('user_role') != 'admin' %}" + cb_styles + "{% endif %}"
             cb_html = "{% if session.get('user_role') != 'admin' %}" + cb_html + "{% endif %}"
             cb_scripts = "{% if session.get('user_role') != 'admin' %}" + cb_scripts + "{% endif %}"
         shell_html = (
@@ -1738,7 +1978,7 @@ LOGIN_TEMPLATE = f'''<!DOCTYPE html>
                 <div class="auth-tricolor"></div>
                 <span class="auth-pill">Digital Welfare Gateway</span>
                 <h1>GovAssist AI</h1>
-                <p class="lead">Unified civic platform for intelligent scheme eligibility discovery, document readiness, and officer-verified application tracking.</p>
+                <p class="lead">Unified civic platform for intelligent scheme eligibility discovery and document readiness.</p>
 
                 <div class="auth-stats-row">
                     <div class="auth-stat">
@@ -1756,9 +1996,9 @@ LOGIN_TEMPLATE = f'''<!DOCTYPE html>
                 </div>
 
                 <div class="auth-steps">
-                    <div class="auth-step"><span class="step-num">1</span><span>Sign in to access Citizen, Officer, or Admin workspaces</span></div>
+                    <div class="auth-step"><span class="step-num">1</span><span>Sign in to access Citizen or Admin workspaces</span></div>
                     <div class="auth-step"><span class="step-num">2</span><span>Match schemes with real rule-engine filtering &amp; document checklists</span></div>
-                    <div class="auth-step"><span class="step-num">3</span><span>Track live verification updates and export eligibility reports</span></div>
+                    <div class="auth-step"><span class="step-num">3</span><span>Review eligibility results and official scheme portals</span></div>
                 </div>
             </div>
             <div style="font-size:0.75rem; color:#64748b; margin-top:24px;">Encrypted Session Auth • Real-time SQLite Persistence</div>
@@ -1905,8 +2145,8 @@ SIGNUP_TEMPLATE = f'''<!DOCTYPE html>
                 <p class="lead">Create your citizen account in seconds to discover eligible State and Central welfare schemes tailored to your profile.</p>
                 <div class="benefit-list">
                     <div class="benefit-row"><strong>{{{{ total_schemes|default(0) }}}} Verified Schemes</strong> — State &amp; Central programs</div>
-                    <div class="benefit-row"><strong>Instant Document Checklists</strong> — Know exact paperwork before applying</div>
-                    <div class="benefit-row"><strong>Live Status Tracking</strong> — Real-time updates from Verification Officers</div>
+                    <div class="benefit-row"><strong>Instant Document Checklists</strong> — Know exact paperwork before eligibility checks</div>
+                    <div class="benefit-row"><strong>Smart Sector Filtering</strong> — Discover schemes across 8 dedicated categories</div>
                 </div>
             </div>
             <div style="font-size:0.75rem; color:#64748b; margin-top:24px;">Official Citizen Portal • Tamil Nadu &amp; Central India</div>
@@ -1914,7 +2154,7 @@ SIGNUP_TEMPLATE = f'''<!DOCTYPE html>
 
         <div class="auth-form-pane">
             <h2>Create Citizen Account</h2>
-            <p class="sub">Register your profile to check scheme eligibility and submit applications</p>
+            <p class="sub">Register your profile to check scheme eligibility</p>
 
             {{% if error %}}
             <div class="auth-error">{{{{ error }}}}</div>
@@ -1954,11 +2194,10 @@ HUB_BODY = '''
     <div>
         <span class="hero-eyebrow">Unified Welfare Command Center</span>
         <h1>Welcome back, {{ session.get('user_name') or 'Citizen' }}</h1>
-        <p>Discover State and Central Government welfare schemes matched to your household profile, review required documents, and track live verification status.</p>
+        <p>Discover State and Central Government welfare schemes matched to your household profile and review required documents.</p>
     </div>
     <div class="hero-cta-group">
         <a href="/citizen" class="btn btn-saffron btn-lg">Launch Eligibility Finder</a>
-        <a href="/status-tracker" class="btn btn-outline btn-lg" style="background:rgba(255,255,255,0.1); color:#ffffff; border-color:rgba(255,255,255,0.22);">My Applications</a>
     </div>
 </section>
 
@@ -1995,13 +2234,13 @@ HUB_BODY = '''
     </div>
     <div class="kpi-card highlight-emerald">
         <div class="kpi-top">
-            <span class="kpi-label">{% if session.get('user_role') == 'admin' %}Platform Applications{% else %}Your Applications{% endif %}</span>
+            <span class="kpi-label">Active Catalog</span>
             <span class="kpi-icon emerald">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
             </span>
         </div>
-        <div class="kpi-value">{% if session.get('user_role') == 'admin' %}{{ metrics.total_apps }}{% else %}{{ metrics.user_apps_total }}{% endif %}</div>
-        <div class="kpi-meta">{% if session.get('user_role') == 'admin' %}{{ metrics.approved_apps }} approved across portal{% else %}{{ metrics.user_apps_approved }} approved • {{ metrics.user_apps_pending }} active{% endif %}</div>
+        <div class="kpi-value">{{ metrics.total_schemes }}</div>
+        <div class="kpi-meta">{{ metrics.state_schemes }} State • {{ metrics.central_schemes }} Central</div>
     </div>
 </div>
 
@@ -2038,8 +2277,8 @@ HUB_BODY = '''
                     <span class="legend-val">{{ metrics.state_schemes }} ({{ metrics.state_pct }}%)</span>
                 </div>
                 <div class="legend-row">
-                    <span class="legend-left"><span class="legend-dot" style="background:#059669;"></span>Total Applications</span>
-                    <span class="legend-val">{{ metrics.total_apps }}</span>
+                    <span class="legend-left"><span class="legend-dot" style="background:#059669;"></span>Total Schemes</span>
+                    <span class="legend-val">{{ metrics.total_schemes }}</span>
                 </div>
             </div>
         </div>
@@ -2073,10 +2312,10 @@ HUB_BODY = '''
     <div class="card-header">
         <div>
             <h2 class="card-title">Official Workspaces &amp; Quick Actions</h2>
-            <p class="card-desc">Jump directly to eligibility discovery, level filters, or application tracking</p>
+            <p class="card-desc">Jump directly to eligibility discovery and government level filters</p>
         </div>
     </div>
-    <div class="grid-3">
+    <div class="grid-2">
         <div class="sector-card">
             <div>
                 <span class="badge badge-saffron" style="margin-bottom:10px;">Citizen Workspace</span>
@@ -2084,15 +2323,6 @@ HUB_BODY = '''
                 <p>Enter your personal, income, and occupation profile once to match across all {{ metrics.total_schemes }} State &amp; Central schemes.</p>
             </div>
             <a href="/citizen" class="btn btn-saffron btn-block">Open Citizen Portal</a>
-        </div>
-
-        <div class="sector-card">
-            <div>
-                <span class="badge badge-blue" style="margin-bottom:10px;">Status &amp; Verification</span>
-                <h3>Application Tracker</h3>
-                <p>Monitor Submitted, Under Review, Approved, and Rejected applications in real time with full scheme benefit details.</p>
-            </div>
-            <a href="/status-tracker" class="btn btn-primary btn-block">View Status Tracker</a>
         </div>
 
         <div class="sector-card">
@@ -2111,17 +2341,12 @@ HUB_BODY = '''
 
     {% if session.get('user_role') == 'admin' %}
     <div style="margin-top:18px; padding-top:18px; border-top:1px solid var(--border-color);">
-        <div style="font-size:0.76rem; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); margin-bottom:12px;">Administrator &amp; Officer Portals</div>
-        <div class="grid-3">
+        <div style="font-size:0.76rem; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); margin-bottom:12px;">Administrator Portals</div>
+        <div class="grid-2">
             <a href="/admin" class="level-card-link">
                 <span class="badge badge-indigo" style="width:fit-content;">Super Admin</span>
                 <span class="level-card-title">Master Scheme Registry</span>
                 <span class="level-card-sub">Add, audit, and manage all {{ metrics.total_schemes }} welfare schemes</span>
-            </a>
-            <a href="/officer" class="level-card-link">
-                <span class="badge badge-emerald" style="width:fit-content;">Officer Desk</span>
-                <span class="level-card-title">Verification Queue</span>
-                <span class="level-card-sub">Review &amp; update {{ metrics.total_apps }} citizen applications</span>
             </a>
             <a href="/admin/billing" class="level-card-link">
                 <span class="badge badge-blue" style="width:fit-content;">B2G SaaS</span>
@@ -2137,7 +2362,7 @@ HUB_BODY = '''
 HUB_TEMPLATE = _build_shell(
     "Portal Hub",
     "Portal Command Hub",
-    "Unified welfare eligibility, document readiness, and verification overview",
+    "Unified welfare eligibility and document readiness overview",
     "hub",
     HUB_BODY,
     '<a href="/citizen" class="btn btn-primary btn-sm">Check Eligibility</a>',
@@ -2286,7 +2511,7 @@ FORM_BODY = '''
                 <div class="sector-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div>
                 <div>
                     <h3>Education &amp; Youth Schemes</h3>
-                    <p>Scholarships, student stipends, skill training, and higher education support.</p>
+                    <p>Scholarships, monthly stipends, skill development, and higher education support.</p>
                 </div>
             </div>
             <a href="/citizen/category/education" class="btn btn-dark btn-sm">Check Education Schemes</a>
@@ -2294,10 +2519,10 @@ FORM_BODY = '''
 
         <div class="sector-card">
             <div class="sector-head">
-                <div class="sector-icon" style="background:#ecfdf5; color:#059669;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+                <div class="sector-icon" style="background:#ecfdf5; color:#059669;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22V8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/><path d="M12 2a7 7 0 0 1 7 7c0 2.38-1.19 4.47-3 5.74V17a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1v-2.26C6.19 13.47 5 11.38 5 9a7 7 0 0 1 7-7z"/></svg></div>
                 <div>
                     <h3>Agriculture &amp; Farmer Schemes</h3>
-                    <p>Income support, crop insurance, farmer pension, and land-linked schemes.</p>
+                    <p>Direct income support, crop insurance, land patta benefits, and farmer pension.</p>
                 </div>
             </div>
             <a href="/citizen/category/agriculture" class="btn btn-dark btn-sm">Check Agriculture Schemes</a>
@@ -2305,10 +2530,10 @@ FORM_BODY = '''
 
         <div class="sector-card">
             <div class="sector-head">
-                <div class="sector-icon" style="background:#eef2ff; color:#4f46e5;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></div>
+                <div class="sector-icon" style="background:#eef2ff; color:#4f46e5;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></div>
                 <div>
                     <h3>Business &amp; MSME Schemes</h3>
-                    <p>Enterprise loans, capital subsidies, micro credit, and youth employment support.</p>
+                    <p>Mudra loans, street vendor credit, artisan grants, and entrepreneurship subsidies.</p>
                 </div>
             </div>
             <a href="/citizen/category/business" class="btn btn-dark btn-sm">Check Business Schemes</a>
@@ -2319,10 +2544,10 @@ FORM_BODY = '''
                 <div class="sector-icon" style="background:#fef2f2; color:#dc2626;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
                 <div>
                     <h3>Health &amp; Social Welfare Schemes</h3>
-                    <p>Medical insurance, pension, maternity care, housing, and social welfare schemes.</p>
+                    <p>Healthcare coverage, maternity support, family welfare, and social security.</p>
                 </div>
             </div>
-            <a href="/citizen/category/welfare" class="btn btn-dark btn-sm">Check Health &amp; Welfare Schemes</a>
+            <a href="/citizen/category/welfare" class="btn btn-dark btn-sm">Check Health &amp; Welfare</a>
         </div>
 
         <div class="sector-card">
@@ -2378,7 +2603,6 @@ FORM_TEMPLATE = _build_shell(
     "Discover matching State & Central welfare schemes across 8 sectors",
     "citizen",
     FORM_BODY,
-    '<a href="/status-tracker" class="btn btn-outline btn-sm">Status Tracker</a>',
     include_chatbot=True
 )
 
@@ -2639,19 +2863,10 @@ LEVEL_BODY = '''
                     <option value="Student">Student</option>
                     <option value="Farmer">Farmer</option>
                     <option value="Business Owner">Business Owner</option>
-                    <option value="Homemaker">Homemaker</option>
-                    <option value="Unemployed">Unemployed</option>
                 </select>
             </div>
         </div>
-        <div class="form-group">
-            <label>Agricultural Land Ownership?</label>
-            <select name="land_owner">
-                <option value="No">No</option>
-                <option value="Yes">Yes</option>
-            </select>
-        </div>
-        <button type="submit" class="btn btn-saffron btn-lg btn-block" style="margin-top:10px;">Find Matching Schemes</button>
+        <button type="submit" class="btn btn-saffron btn-lg btn-block" style="margin-top:12px;">Check Eligible Schemes</button>
     </form>
 </div>
 '''
@@ -2659,317 +2874,82 @@ LEVEL_BODY = '''
 LEVEL_FORM_TEMPLATE = _build_shell(
     "{{ title_en }}",
     "{{ title_en }}",
-    "Government-level filtered eligibility evaluation",
-    "level_{{ level_slug }}",
+    "Level-specific scheme eligibility checker",
+    "citizen",
     LEVEL_BODY,
-    '<a href="/citizen" class="btn btn-outline btn-sm">All Portals</a>',
+    '<a href="/citizen" class="btn btn-outline btn-sm">← All Options</a>',
     include_chatbot=True
 )
 
 
 RESULT_BODY = '''
 <div class="card">
-    <div class="card-header" style="margin-bottom:0;">
+    <div class="card-header">
         <div>
-            <span class="badge badge-emerald" style="margin-bottom:8px;">Eligibility Match Complete</span>
-            <h2 class="card-title" style="font-size:1.35rem;">Matched Welfare Schemes ({{ matched_count }})</h2>
-            <p class="card-desc">Active Scope: <strong>{{ scope_label }}</strong></p>
+            <span class="badge badge-emerald" style="margin-bottom:8px;">{{ scope_label|default('Eligibility Results') }}</span>
+            <h2 class="card-title" style="font-size:1.3rem;">Matching Welfare Schemes ({{ matched_count|default(matched_items|length) }})</h2>
+            <p class="card-desc">Schemes matched from the rule engine along with required documents and official portals.</p>
         </div>
-        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <a href="/download-report" class="btn btn-emerald">Download Report (.TXT)</a>
-            <a href="/citizen" class="btn btn-outline">Check Again</a>
-        </div>
+        <a href="/citizen" class="btn btn-outline btn-sm">← Check Again</a>
     </div>
-</div>
 
-<div class="section-gap" data-filter-container>
     {% if matched_items %}
-    <div class="card" style="padding:16px 20px; margin-bottom:18px;">
-        <div class="table-toolbar" style="margin-bottom:0;">
-            <div class="search-box">
-                ''' + ICON_SEARCH + '''
-                <input type="text" data-search-input placeholder="Search matched schemes, benefits, or documents...">
-            </div>
-            <div class="filter-pills">
-                <button type="button" class="filter-pill active" data-filter-value="ALL">All ({{ matched_count }})</button>
-                <button type="button" class="filter-pill" data-filter-value="State">State Govt</button>
-                <button type="button" class="filter-pill" data-filter-value="Central">Central Govt</button>
-            </div>
-        </div>
-    </div>
-
-    {% for item in matched_items %}
-    {% set s = item.scheme %}
-    <div class="scheme-result-card" data-filter-item data-item-filter="{{ s[3] }}" data-search-text="{{ s[1] }} {{ s[2] }} {{ s[3] }} {{ s[5] }} {{ item.documents | join(' ') }}">
-        <div class="scheme-result-top">
-            <div>
-                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                    <span class="badge {% if s[3] == 'State' %}badge-saffron{% else %}badge-indigo{% endif %}">{{ s[3] }} Govt</span>
-                    <span class="badge badge-slate">{{ s[2] }}</span>
+        {% for item in matched_items %}
+        {% set s = item.scheme %}
+        <div class="scheme-result-card">
+            <div class="scheme-result-top">
+                <div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                        <span class="badge {% if s[3] == 'State' %}badge-saffron{% else %}badge-indigo{% endif %}">{{ s[3] }}</span>
+                        <span class="badge badge-slate">{{ s[2] }}</span>
+                    </div>
+                    <h3 class="scheme-result-title">{{ s[1] }}</h3>
                 </div>
-                <h3 class="scheme-result-title">{{ s[1] }}</h3>
+                <div class="benefit-pill">{{ s[5] }}</div>
             </div>
-            <div class="benefit-pill">{{ s[5] }}</div>
-        </div>
 
-        <div class="docs-panel">
-            <div class="docs-panel-title">Required Documents Checklist</div>
-            <div class="doc-chips">
-                {% for doc in item.documents %}
-                <span class="doc-chip">{{ doc }}</span>
-                {% endfor %}
+            {% if item.documents %}
+            <div class="docs-panel">
+                <div class="docs-panel-title">Required Documents</div>
+                <div class="doc-chips">
+                    {% for doc in item.documents %}
+                    <span class="doc-chip">{{ doc }}</span>
+                    {% endfor %}
+                </div>
             </div>
-        </div>
+            {% endif %}
 
-        <div class="scheme-actions">
-            <form action="/apply-scheme" method="POST" style="display:inline;">
-                <input type="hidden" name="scheme_id" value="{{ s[0] }}">
-                <button type="submit" class="btn btn-saffron">Apply Scheme</button>
-            </form>
-            <a href="{{ item.portal_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
-                Official Gov Portal ↗
-            </a>
+            {% if item.portal_url %}
+            <div class="scheme-actions">
+                <a href="{{ item.portal_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Official Portal</a>
+            </div>
+            {% endif %}
         </div>
-    </div>
-    {% endfor %}
-
-    <div class="empty-state" data-filter-empty style="display:none; margin-top:16px;">
-        <h3>No schemes match your filter</h3>
-        <p>Try clearing the search box or switching the government level filter.</p>
-    </div>
+        {% endfor %}
     {% else %}
-    <div class="empty-state">
-        <h3>No matching schemes found</h3>
-        <p style="margin-bottom:16px;">No schemes matched your entered profile criteria. Adjust age, income, or sector and try again.</p>
-        <a href="/citizen" class="btn btn-primary">Modify Eligibility Criteria</a>
-    </div>
+        <div class="empty-state">
+            <h3>No matching schemes found</h3>
+            <p>Try adjusting your age, income, occupation, or category filter in the eligibility form.</p>
+            <div style="margin-top:16px;">
+                <a href="/citizen" class="btn btn-saffron btn-sm">Back to Eligibility Finder</a>
+            </div>
+        </div>
     {% endif %}
 </div>
 '''
 
 RESULT_TEMPLATE = _build_shell(
     "Eligible Schemes",
-    "Eligibility Results",
-    "{{ matched_count }} schemes matched for {{ scope_label }}",
+    "Eligible Schemes",
+    "Matched schemes, required documents, and official portals",
     "citizen",
     RESULT_BODY,
-    '<a href="/download-report" class="btn btn-emerald btn-sm">Export Report</a>',
+    '<a href="/citizen" class="btn btn-outline btn-sm">New Check</a>',
     include_chatbot=True
 )
 
 
-STATUS_BODY = '''
-<div class="kpi-grid">
-    <div class="kpi-card">
-        <div class="kpi-top">
-            <span class="kpi-label">Total Applications</span>
-            <span class="kpi-icon blue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
-        </div>
-        <div class="kpi-value">{{ status_summary.total|default(apps|length) }}</div>
-        <div class="kpi-meta">Submitted under your account</div>
-    </div>
-    <div class="kpi-card">
-        <div class="kpi-top">
-            <span class="kpi-label">Submitted</span>
-            <span class="kpi-icon indigo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/></svg></span>
-        </div>
-        <div class="kpi-value">{{ status_summary.submitted|default(0) }}</div>
-        <div class="kpi-meta">Awaiting officer review</div>
-    </div>
-    <div class="kpi-card">
-        <div class="kpi-top">
-            <span class="kpi-label">Under Review</span>
-            <span class="kpi-icon amber"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
-        </div>
-        <div class="kpi-value">{{ status_summary.under_review|default(0) }}</div>
-        <div class="kpi-meta">Being verified by desk</div>
-    </div>
-    <div class="kpi-card highlight-emerald">
-        <div class="kpi-top">
-            <span class="kpi-label">Approved</span>
-            <span class="kpi-icon emerald"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></span>
-        </div>
-        <div class="kpi-value">{{ status_summary.approved|default(0) }}</div>
-        <div class="kpi-meta">Cleared for benefit disbursal</div>
-    </div>
-</div>
-
-<div class="card section-gap" data-filter-container>
-    <div class="card-header">
-        <div>
-            <h2 class="card-title">Application Status Ledger</h2>
-            <p class="card-desc">Track every scheme application and its live officer verification status</p>
-        </div>
-        <a href="/citizen" class="btn btn-primary btn-sm">+ Find More Schemes</a>
-    </div>
-
-    <div class="table-toolbar">
-        <div class="search-box">
-            ''' + ICON_SEARCH + '''
-            <input type="text" data-search-input placeholder="Filter by scheme name or benefit...">
-        </div>
-        <div class="filter-pills">
-            <button type="button" class="filter-pill active" data-filter-value="ALL">All</button>
-            <button type="button" class="filter-pill" data-filter-value="Submitted">Submitted</button>
-            <button type="button" class="filter-pill" data-filter-value="Under Review">Under Review</button>
-            <button type="button" class="filter-pill" data-filter-value="Approved">Approved</button>
-            <button type="button" class="filter-pill" data-filter-value="Rejected">Rejected</button>
-        </div>
-    </div>
-
-    <div class="table-wrap">
-        <table class="saas-table">
-            <thead>
-                <tr>
-                    <th>App ID</th>
-                    <th>Scheme Name</th>
-                    <th>Benefit</th>
-                    <th>Applied At</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-            <tbody>
-                {{ rows_html | safe }}
-            </tbody>
-        </table>
-    </div>
-    <div class="empty-state" data-filter-empty style="display:none; margin-top:14px;">
-        <h3>No matching applications</h3>
-        <p>Try a different search keyword or status filter.</p>
-    </div>
-</div>
-'''
-
-STATUS_TEMPLATE = _build_shell(
-    "Status Tracker",
-    "Application Status Tracker",
-    "Real-time tracking for submitted welfare scheme applications",
-    "status",
-    STATUS_BODY,
-    '<a href="/citizen" class="btn btn-primary btn-sm">Check Eligibility</a>',
-    include_chatbot=True
-)
-
-
-ADMIN_BODY = '''
-<div class="card">
-    <div class="card-header">
-        <div>
-            <span class="badge badge-emerald" style="margin-bottom:8px;">B2G SaaS Billing Overview</span>
-            <h2 class="card-title">Subscription &amp; Transaction Revenue</h2>
-            <p class="card-desc">
-                Fixed ₹{{ "{:,.2f}".format(monthly_sub|default(10000.0)) }}/month + ₹{{ "%.0f"|format(per_tx_rate|default(5.0)) }} per application
-                {% if latest_payment %}
-                • Last Paid: <strong>₹{{ "{:,.2f}".format(latest_payment[2]) }}</strong> ({{ latest_payment[3] }})
-                {% endif %}
-            </p>
-        </div>
-        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <a href="/officer" class="btn btn-outline btn-sm">Open Officer Desk</a>
-            <a href="/admin/billing" class="btn btn-primary btn-sm">Open GPay / QR Payment →</a>
-        </div>
-    </div>
-
-    <div class="kpi-grid">
-        <div class="kpi-card">
-            <div class="kpi-top">
-                <span class="kpi-label">Monthly Subscription</span>
-                <span class="kpi-icon blue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></span>
-            </div>
-            <div class="kpi-value">₹{{ "{:,.2f}".format(monthly_sub|default(10000.0)) }}</div>
-            <div class="kpi-meta">Fixed government platform fee</div>
-        </div>
-        <div class="kpi-card">
-            <div class="kpi-top">
-                <span class="kpi-label">Applications Processed</span>
-                <span class="kpi-icon indigo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
-            </div>
-            <div class="kpi-value">{{ total_apps|default(0) }}</div>
-            <div class="kpi-meta">Total database applications</div>
-        </div>
-        <div class="kpi-card">
-            <div class="kpi-top">
-                <span class="kpi-label">Transaction Revenue</span>
-                <span class="kpi-icon saffron"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
-            </div>
-            <div class="kpi-value">₹{{ "{:,.2f}".format(tx_revenue|default(0.0)) }}</div>
-            <div class="kpi-meta">₹{{ "%.0f"|format(per_tx_rate|default(5.0)) }} × {{ total_apps|default(0) }} applications</div>
-        </div>
-        <div class="kpi-card highlight-emerald">
-            <div class="kpi-top">
-                <span class="kpi-label">Total Payable / Payout</span>
-                <span class="kpi-icon emerald"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></span>
-            </div>
-            <div class="kpi-value">₹{{ "{:,.2f}".format(total_developer_earnings|default(10000.0)) }}</div>
-            <div class="kpi-meta">Subscription + Transaction fees</div>
-        </div>
-    </div>
-</div>
-
-<div class="grid-2 section-gap">
-    <div class="card">
-        <div class="card-header">
-            <div>
-                <h2 class="card-title">Scheme Registry Analytics</h2>
-                <p class="card-desc">Live distribution across State and Central governments</p>
-            </div>
-            <span class="badge badge-indigo">{{ schemes|length }} Schemes</span>
-        </div>
-        <div class="chart-box">
-            <div class="donut-wrap">
-                <svg viewBox="0 0 36 36" width="156" height="156" style="transform: rotate(-90deg);">
-                    <circle cx="18" cy="18" r="15.915" fill="transparent" stroke="#e2e8f0" stroke-width="3.6"></circle>
-                    <circle cx="18" cy="18" r="15.915" fill="transparent" stroke="#4f46e5" stroke-width="3.6"
-                            stroke-dasharray="{{ admin_metrics.central_pct }} {{ 100 - admin_metrics.central_pct }}" stroke-dashoffset="0"></circle>
-                    <circle cx="18" cy="18" r="15.915" fill="transparent" stroke="#ea580c" stroke-width="3.6"
-                            stroke-dasharray="{{ admin_metrics.state_pct }} {{ 100 - admin_metrics.state_pct }}" stroke-dashoffset="-{{ admin_metrics.central_pct }}"></circle>
-                </svg>
-                <div class="donut-center">
-                    <strong class="num-tabular">{{ schemes|length }}</strong>
-                    <span>Active Schemes</span>
-                </div>
-            </div>
-            <div class="chart-legend">
-                <div class="legend-row">
-                    <span class="legend-left"><span class="legend-dot" style="background:#4f46e5;"></span>Central Govt</span>
-                    <span class="legend-val">{{ admin_metrics.central_schemes }} ({{ admin_metrics.central_pct }}%)</span>
-                </div>
-                <div class="legend-row">
-                    <span class="legend-left"><span class="legend-dot" style="background:#ea580c;"></span>State Govt</span>
-                    <span class="legend-val">{{ admin_metrics.state_schemes }} ({{ admin_metrics.state_pct }}%)</span>
-                </div>
-                <div class="legend-row">
-                    <span class="legend-left"><span class="legend-dot" style="background:#059669;"></span>Registered Users</span>
-                    <span class="legend-val">{{ admin_metrics.total_users }}</span>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="card">
-        <div class="card-header">
-            <div>
-                <h2 class="card-title">Verification Pipeline Breakdown</h2>
-                <p class="card-desc">Live application counts by officer decision state</p>
-            </div>
-            <a href="/officer" class="btn btn-outline btn-sm">Review Queue</a>
-        </div>
-        <div class="bar-list">
-            {% for row in admin_metrics.status_bars %}
-            <div>
-                <div class="bar-item-head">
-                    <span>{{ row.label }}</span>
-                    <span class="num-tabular">{{ row.count }} ({{ row.pct }}%)</span>
-                </div>
-                <div class="bar-track">
-                    <div class="bar-fill {{ row.color }}" style="width: {{ row.pct }}%;"></div>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-    </div>
-</div>
-
+ADMIN_BODY = f'''
 <div class="card section-gap">
     <div class="card-header">
         <div>
@@ -3020,7 +3000,7 @@ ADMIN_BODY = '''
             </div>
             <div class="form-group">
                 <label>Required Documents (comma separated)</label>
-                <input type="text" name="documents" placeholder="e.g. Aadhaar Card, Income Certificate">
+                <input type="text" name="documents" placeholder="e.g. [Aadhaar Redacted], Income Certificate">
             </div>
         </div>
         <button type="submit" class="btn btn-primary">Add Scheme to Registry</button>
@@ -3030,20 +3010,20 @@ ADMIN_BODY = '''
 <div class="card section-gap" data-filter-container>
     <div class="card-header">
         <div>
-            <h2 class="card-title">Existing Master Schemes ({{ schemes|length }})</h2>
+            <h2 class="card-title">Existing Master Schemes ({{{{ schemes|length }}}})</h2>
             <p class="card-desc">Search, filter by government level, or remove schemes from the database</p>
         </div>
     </div>
 
     <div class="table-toolbar">
         <div class="search-box">
-            ''' + ICON_SEARCH + '''
+            {ICON_SEARCH}
             <input type="text" data-search-input placeholder="Search scheme ID, name, category, or benefit...">
         </div>
         <div class="filter-pills">
-            <button type="button" class="filter-pill active" data-filter-value="ALL">All ({{ schemes|length }})</button>
-            <button type="button" class="filter-pill" data-filter-value="State">State ({{ admin_metrics.state_schemes }})</button>
-            <button type="button" class="filter-pill" data-filter-value="Central">Central ({{ admin_metrics.central_schemes }})</button>
+            <button type="button" class="filter-pill active" data-filter-value="ALL">All ({{{{ schemes|length }}}})</button>
+            <button type="button" class="filter-pill" data-filter-value="State">State ({{{{ admin_metrics.state_schemes }}}})</button>
+            <button type="button" class="filter-pill" data-filter-value="Central">Central ({{{{ admin_metrics.central_schemes }}}})</button>
         </div>
     </div>
 
@@ -3060,20 +3040,20 @@ ADMIN_BODY = '''
                 </tr>
             </thead>
             <tbody>
-                {% for s in schemes %}
-                <tr data-filter-item data-item-filter="{{ s[3] }}" data-search-text="{{ s[0] }} {{ s[1] }} {{ s[2] }} {{ s[3] }} {{ s[5] }}">
-                    <td class="mono num-tabular">#{{ s[0] }}</td>
-                    <td><strong>{{ s[1] }}</strong></td>
-                    <td><span class="badge {% if s[3] == 'State' %}badge-saffron{% else %}badge-indigo{% endif %}">{{ s[3] }}</span></td>
-                    <td><span class="badge badge-slate">{{ s[2] }}</span></td>
-                    <td>{{ s[5] }}</td>
+                {{% for s in schemes %}}
+                <tr data-filter-item data-item-filter="{{{{ s[3] }}}}" data-search-text="{{{{ s[0] }}}} {{{{ s[1] }}}} {{{{ s[2] }}}} {{{{ s[3] }}}} {{{{ s[5] }}}}">
+                    <td class="mono num-tabular">#{{{{ s[0] }}}}</td>
+                    <td><strong>{{{{ s[1] }}}}</strong></td>
+                    <td><span class="badge {{% if s[3] == 'State' %}}badge-saffron{{% else %}}badge-indigo{{% endif %}}">{{{{ s[3] }}}}</span></td>
+                    <td><span class="badge badge-slate">{{{{ s[2] }}}}</span></td>
+                    <td>{{{{ s[5] }}}}</td>
                     <td>
-                        <form action="/admin/delete-scheme/{{ s[0] }}" method="POST" style="display:inline;" onsubmit="return confirm('Delete scheme #{{ s[0] }} ({{ s[1] }})?');">
+                        <form action="/admin/delete-scheme/{{{{ s[0] }}}}" method="POST" style="display:inline;" onsubmit="return confirm('Delete scheme #{{{{ s[0] }}}} ({{{{ s[1] }}}})?');">
                             <button type="submit" class="btn btn-ghost-danger">Delete</button>
                         </form>
                     </td>
                 </tr>
-                {% endfor %}
+                {{% endfor %}}
             </tbody>
         </table>
     </div>
@@ -3087,126 +3067,10 @@ ADMIN_BODY = '''
 ADMIN_TEMPLATE = _build_shell(
     "Admin Portal",
     "Super Admin Console",
-    "Master scheme registry, verification analytics, and B2G SaaS overview",
+    "Master scheme registry and B2G SaaS overview",
     "admin",
     ADMIN_BODY,
-    '<a href="/officer" class="btn btn-outline btn-sm">Officer Desk</a><a href="/admin/billing" class="btn btn-primary btn-sm">Billing &amp; UPI</a>'
-)
-
-
-OFFICER_BODY = '''
-<div class="kpi-grid">
-    <div class="kpi-card">
-        <div class="kpi-top">
-            <span class="kpi-label">Total Queue</span>
-            <span class="kpi-icon blue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg></span>
-        </div>
-        <div class="kpi-value">{{ officer_metrics.total|default(apps|length) }}</div>
-        <div class="kpi-meta">Total applications received</div>
-    </div>
-    <div class="kpi-card">
-        <div class="kpi-top">
-            <span class="kpi-label">Submitted</span>
-            <span class="kpi-icon indigo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/></svg></span>
-        </div>
-        <div class="kpi-value">{{ officer_metrics.submitted|default(0) }}</div>
-        <div class="kpi-meta">New unreviewed submissions</div>
-    </div>
-    <div class="kpi-card">
-        <div class="kpi-top">
-            <span class="kpi-label">Under Review</span>
-            <span class="kpi-icon amber"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
-        </div>
-        <div class="kpi-value">{{ officer_metrics.under_review|default(0) }}</div>
-        <div class="kpi-meta">Active verification in progress</div>
-    </div>
-    <div class="kpi-card highlight-emerald">
-        <div class="kpi-top">
-            <span class="kpi-label">Approved</span>
-            <span class="kpi-icon emerald"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></span>
-        </div>
-        <div class="kpi-value">{{ officer_metrics.approved|default(0) }}</div>
-        <div class="kpi-meta">{{ officer_metrics.rejected|default(0) }} rejected</div>
-    </div>
-</div>
-
-<div class="card section-gap">
-    <div class="card-header" style="margin-bottom:12px;">
-        <div>
-            <h2 class="card-title">Queue Status Distribution</h2>
-            <p class="card-desc">Live breakdown across Submitted, Under Review, Approved, and Rejected applications</p>
-        </div>
-        <span class="badge badge-blue">Real-Time Queue</span>
-    </div>
-    <div class="bar-list">
-        {% for row in officer_metrics.status_bars %}
-        <div>
-            <div class="bar-item-head">
-                <span>{{ row.label }}</span>
-                <span class="num-tabular">{{ row.count }} ({{ row.pct }}%)</span>
-            </div>
-            <div class="bar-track">
-                <div class="bar-fill {{ row.color }}" style="width: {{ row.pct }}%;"></div>
-            </div>
-        </div>
-        {% endfor %}
-    </div>
-</div>
-
-<div class="card section-gap" data-filter-container>
-    <div class="card-header">
-        <div>
-            <h2 class="card-title">Officer Verification Desk</h2>
-            <p class="card-desc">Inspect citizen applications and update official verification statuses in real time</p>
-        </div>
-        <a href="/admin" class="btn btn-outline btn-sm">Admin Console</a>
-    </div>
-
-    <div class="table-toolbar">
-        <div class="search-box">
-            ''' + ICON_SEARCH + '''
-            <input type="text" data-search-input placeholder="Search app ID, citizen name, or scheme...">
-        </div>
-        <div class="filter-pills">
-            <button type="button" class="filter-pill active" data-filter-value="ALL">All</button>
-            <button type="button" class="filter-pill" data-filter-value="Submitted">Submitted</button>
-            <button type="button" class="filter-pill" data-filter-value="Under Review">Under Review</button>
-            <button type="button" class="filter-pill" data-filter-value="Approved">Approved</button>
-            <button type="button" class="filter-pill" data-filter-value="Rejected">Rejected</button>
-        </div>
-    </div>
-
-    <div class="table-wrap">
-        <table class="saas-table">
-            <thead>
-                <tr>
-                    <th>App ID</th>
-                    <th>Citizen</th>
-                    <th>Scheme</th>
-                    <th>Applied At</th>
-                    <th>Current Status</th>
-                    <th>Update Status</th>
-                </tr>
-            </thead>
-            <tbody>
-                {{ rows_html | safe }}
-            </tbody>
-        </table>
-    </div>
-    <div class="empty-state" data-filter-empty style="display:none; margin-top:14px;">
-        <h3>No matching applications</h3>
-        <p>Try adjusting your search query or status filter.</p>
-    </div>
-</div>
-'''
-
-OFFICER_TEMPLATE = _build_shell(
-    "Officer Portal",
-    "Officer Verification Desk",
-    "Citizen application review queue and status adjudication",
-    "officer",
-    OFFICER_BODY,
-    '<a href="/admin" class="btn btn-outline btn-sm">Admin Portal</a>'
+    '<a href="/admin/billing" class="btn btn-primary btn-sm">Billing &amp; UPI</a>'
 )
 
 
@@ -3226,7 +3090,7 @@ BILLING_BODY = '''
             <span class="kpi-icon indigo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
         </div>
         <div class="kpi-value">₹{{ "{:,.2f}".format(tx_revenue) }}</div>
-        <div class="kpi-meta">Metered per citizen application</div>
+        <div class="kpi-meta">Metered per record</div>
     </div>
     <div class="kpi-card highlight-emerald">
         <div class="kpi-top">
@@ -3242,7 +3106,7 @@ BILLING_BODY = '''
     <div class="card-header" style="margin-bottom:12px;">
         <div>
             <h2 class="card-title">Invoice Composition</h2>
-            <p class="card-desc">Live ratio between fixed SaaS platform subscription ({{ sub_pct }}%) and metered application fees ({{ tx_pct }}%)</p>
+            <p class="card-desc">Live ratio between fixed SaaS platform subscription ({{ sub_pct }}%) and metered fees ({{ tx_pct }}%)</p>
         </div>
         <span class="badge badge-emerald">Current Cycle</span>
     </div>
@@ -3371,7 +3235,7 @@ BILLING_BODY = '''
 BILLING_TEMPLATE = _build_shell(
     "B2G Billing &amp; UPI",
     "B2G SaaS Billing &amp; Settlement",
-    "Monthly subscription fees, per-application metering, and UPI settlement ledger",
+    "Monthly subscription fees, metering, and UPI settlement ledger",
     "billing",
     BILLING_BODY,
     '<a href="/admin" class="btn btn-outline btn-sm">← Admin Console</a>'
