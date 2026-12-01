@@ -1,6 +1,1 @@
-﻿{
-  "": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [
-    { "source": "/(.*)", "destination": "/app/backend/app.py" }
-  ]
-}
+{"rewrites":[{"source":"/(.*)","destination":"/app/backend/app.py"}]}
